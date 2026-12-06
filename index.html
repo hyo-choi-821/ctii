@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CTII data, six-model comparisons and conditional future cyber-threat scenarios by Hyokyung Choi.">
+  <title>Generating Future Scenarios for a Composite Cyber Threat Index with a Conditional Variational Autoencoder</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Generating Future Scenarios for a Composite Cyber Threat Index<br>with a Conditional Variational Autoencoder</h1>
+    <p class="author">Hyokyung Choi</p>
+  </header>
+  <p id="load-status" role="status">Loading experiment results…</p>
+  <div id="study" hidden>
+    <section aria-labelledby="data-heading">
+      <h2 id="data-heading">Data overview</h2>
+      <div class="data-facts">
+        <div><span>Daily observations</span><strong id="data-rows"></strong></div>
+        <div><span>Data period</span><strong id="data-period"></strong></div>
+        <div><span>Forecast horizon</span><strong>Next 7 days</strong></div>
+        <div><span>Evaluation</span><strong id="data-evaluation"></strong></div>
+      </div>
+      <p>CTII is the forecast target. Additional inputs are Hackmageddon incident counts, CVE counts, and Google Trends for hacking, ransomware, DDoS, malware, and hacker.</p>
+      <p class="event-definition"><strong>Weekly risk event:</strong> the next 7-day average CTII exceeds the 80th percentile of the previous 52 completed weekly averages. The threshold is calculated at each forecast date.</p>
+    </section>
+    <section aria-labelledby="comparison-heading">
+      <div class="section-heading"><h2 id="comparison-heading">Model comparison</h2><span id="comparison-period" class="secondary"></span></div>
+      <p class="model-key">A uses CTII history. B also uses the seven additional inputs. RC models are refitted quarterly and calibrate the event probability using completed past forecasts.</p>
+      <div class="table-scroll" tabindex="0" aria-label="Model comparison table; scroll horizontally on a narrow screen">
+        <table>
+          <thead><tr><th scope="col">Model</th><th scope="col" title="Average CRPS across days 1 to 7">Daily<br>CRPS</th><th scope="col">Energy<br>score</th><th scope="col" title="CRPS of the seven-day average CTII">Weekly-mean<br>CRPS</th><th scope="col">Raw<br>Brier</th><th scope="col" title="Calibrated Brier for RC models; raw Brier for other models">Final<br>Brier</th><th scope="col" title="Fraction of observed weekly averages inside the 90% predictive interval">Weekly 90%<br>coverage</th></tr></thead>
+          <tbody id="comparison-body"></tbody>
+        </table>
+      </div>
+      <p class="secondary">Lower CRPS, Energy and Brier scores are better. Coverage is assessed against 90%. Neural-model scores average three seeds.</p>
+      <p id="reference-score" class="secondary"></p>
+    </section>
+    <section aria-labelledby="scenario-heading">
+      <h2 id="scenario-heading">Scenario visualization</h2>
+      <div class="controls">
+        <label>Model<select id="model-select"></select></label>
+        <label>Forecast date<select id="origin-select"></select></label>
+        <label>Seed<select id="seed-select"></select></label>
+      </div>
+      <div class="scenario-stats" aria-live="polite">
+        <div><span>Raw scenario probability</span><strong id="raw-risk"></strong></div>
+        <div><span>Calibrated probability</span><strong id="calibrated-risk"></strong></div>
+        <div><span>Weekly CTII threshold</span><strong id="risk-threshold"></strong></div>
+        <div><span>Observed weekly average</span><strong id="observed-mean"></strong><small id="observed-event"></small></div>
+      </div>
+      <div class="chart-grid">
+        <figure><figcaption>Next 7-day CTII paths</figcaption><svg id="path-chart" role="img" aria-label="Generated CTII paths, pointwise prediction interval and observed values"></svg><div class="legend"><span class="line sample">Sample paths</span><span class="line forecast">Median</span><span class="line observed">Observed</span></div><p class="chart-note">30 of 500 paths shown. Shading marks the pointwise 90% prediction interval.</p></figure>
+        <figure><figcaption>Distribution of weekly averages</figcaption><svg id="mean-chart" role="img" aria-label="Distribution of the 500 generated weekly means with the risk threshold and observed weekly mean"></svg><div class="legend"><span class="box normal">Below threshold</span><span class="box event">Above threshold</span><span class="line threshold">Threshold</span><span class="line observed">Observed</span></div><p class="chart-note">Each sample is the average of one generated 7-day path. Probabilities use all 500 paths.</p></figure>
+      </div>
+      <p id="scenario-caption" class="secondary"></p>
+    </section>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
